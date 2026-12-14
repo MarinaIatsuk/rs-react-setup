@@ -161,3 +161,14 @@
 ### Working with AI
 
 - An AI assistant suggested the tests.
+
+## 14.12.2026 — Dashboard styling
+
+### What I did
+
+- Added responsive styles for the dashboard, form and saved locations.
+- Added visible keyboard focus states.
+
+### Working with AI
+
+- An AI assistant suggested the styles.
