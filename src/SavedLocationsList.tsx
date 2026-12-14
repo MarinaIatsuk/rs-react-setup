@@ -1,4 +1,4 @@
-import type { SavedLocation } from './SavedLocations';
+import type { SavedLocation } from './savedLocations';
 
 type SavedLocationsProps = {
   locations: SavedLocation[];

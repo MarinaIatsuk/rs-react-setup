@@ -1,14 +1,24 @@
-import { useReducer, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
+import { useLocalStorage } from './useLocalStorage';
+import type { SavedLocation } from './savedLocations';
 import { CurrentWeather } from './CurrentWeather';
 import { SavedLocations } from './SavedLocationsList';
 import { SearchBar } from './SearchBar';
-import { savedLocationsReducer } from './SavedLocations';
+import { savedLocationsReducer } from './savedLocations';
 import type { SearchRequest, Units } from './SearchBar';
 import type { WeatherResult } from './weatherApi';
 
 export function App() {
   const [search, setSearch] = useState<SearchRequest | null>(null);
-  const [locations, dispatch] = useReducer(savedLocationsReducer, []);
+  const [initialLocations, saveLocations] = useLocalStorage<SavedLocation[]>(
+    'weather-saved-locations',
+    [],
+  );
+  const [locations, dispatch] = useReducer(savedLocationsReducer, initialLocations);
+
+  useEffect(() => {
+    saveLocations(locations);
+  }, [locations, saveLocations]);
 
   function handleSave(weather: WeatherResult, units: Units) {
     dispatch({

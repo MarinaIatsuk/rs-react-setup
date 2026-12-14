@@ -90,3 +90,22 @@
 
 - A discriminated union lets TypeScript narrow an action by its type.
 - An AI assistant suggested the implementation and tests.
+
+## 14.12.2026 — Saved locations and persistence
+
+### What I did
+
+- Connected the saved-locations reducer to the interface.
+- Added saving and removing locations and a behavior test.
+- Added a reusable useLocalStorage hook to restore locations after a reload.
+- Fixed import filename casing for case-sensitive systems.
+
+### Decisions
+
+- Used coordinates and units as the location id to prevent duplicates while allowing different units.
+- Kept storage access in a custom hook, separate from the reducer.
+
+### Working with AI
+
+- An AI assistant suggested the implementation and tests.
+- Learned that TypeScript type assertions do not validate stored data at runtime.
