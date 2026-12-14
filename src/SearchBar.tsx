@@ -1,13 +1,30 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
-type Units = 'metric' | 'imperial';
-function handleSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-}
-export function SearchBar() {
+export type Units = 'metric' | 'imperial';
+
+export type SearchRequest = {
+  city: string;
+  units: Units;
+};
+
+type SearchBarProps = {
+  onSearch: (request: SearchRequest) => void;
+};
+
+export function SearchBar({ onSearch }: SearchBarProps) {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const trimmedCity = city.trim();
+
+    if (trimmedCity) {
+      onSearch({ city: trimmedCity, units });
+    }
+  }
 
   return (
     <section>
