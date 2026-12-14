@@ -149,3 +149,15 @@
 - Error Boundaries catch render errors in their child component tree.
 - Errors in event handlers are not caught directly by Error Boundaries.
 - An AI assistant suggested the implementation and test.
+
+## 14.12.2026 — Weather API tests
+
+### What I did
+
+- Added tests for city lookup and weather requests.
+- Mocked fetch responses for successful requests and errors.
+- Checked the project coverage report.
+
+### Working with AI
+
+- An AI assistant suggested the tests.
