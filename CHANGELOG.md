@@ -73,3 +73,20 @@
 
 - Checked what users can see and do instead of testing React state directly.
 - An AI assistant suggested the test implementation.
+
+## 14.12.2026 — Saved locations state
+
+### Decision
+
+- Used a reducer for saved locations. It keeps collection updates in one pure function and leaves room for per-location loading and error actions.
+
+### What I did
+
+- Added the saved-location type required by the task.
+- Added reducer actions and tests for adding and removing locations.
+- Prevented adding a location with an existing id.
+
+### What I learned with AI
+
+- A discriminated union lets TypeScript narrow an action by its type.
+- An AI assistant suggested the implementation and tests.
