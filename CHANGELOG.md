@@ -46,3 +46,18 @@
 - Open-Meteo requires coordinates for the forecast, so city search and weather are separate requests.
 - A TypeScript type assertion describes the expected JSON shape but does not validate it at runtime.
 - An AI assistant suggested the API implementation.
+
+## 14.12.2026- Display current weather
+
+### What I did
+
+- Connected the search form to Open-Meteo through a custom useWeather hook.
+- Added loading, success and error states.
+- Aborted obsolete requests when the search changes or the component unmounts.
+- Displayed temperatures in Celsius or Fahrenheit according to the selected units.
+
+### What I learned with AI
+
+- A discriminated union connects each status to the data available in that state.
+- AbortController helps prevent an obsolete request from updating the interface.
+- An AI assistant suggested the implementation.

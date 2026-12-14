@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CurrentWeather } from './CurrentWeather';
 import { SearchBar } from './SearchBar';
 import type { SearchRequest } from './SearchBar';
 
@@ -11,16 +12,7 @@ export function App() {
 
       <SearchBar onSearch={setSearch} />
 
-      <section>
-        <h2>Current weather</h2>
-        {search ? (
-          <p>
-            Selected city: {search.city}. Units: {search.units}.
-          </p>
-        ) : (
-          <p>Search for a city to see the weather.</p>
-        )}
-      </section>
+      <CurrentWeather search={search} />
 
       <section>
         <h2>Saved locations</h2>
