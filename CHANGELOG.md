@@ -109,3 +109,16 @@
 
 - An AI assistant suggested the implementation and tests.
 - Learned that TypeScript type assertions do not validate stored data at runtime.
+
+## 14.12.2026 — Saved-location refresh state
+
+### What I did
+
+- Added reducer actions for starting, completing and failing a location refresh.
+- Kept the previous cached weather when a refresh fails.
+- Added tests for the per-location state transitions.
+
+### What I learned with AI
+
+- Used NonNullable to require a weather object in the success action.
+- An AI assistant suggested the implementation and tests.
