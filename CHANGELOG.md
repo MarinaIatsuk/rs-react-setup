@@ -32,3 +32,17 @@
 - Used a typed callback prop to pass data from a child component to its parent.
 - Used `SearchRequest | null` for a search that may not exist yet.
 - An AI assistant suggested the implementation.
+
+## 14.12.2026— Weather API
+
+### What I did
+
+- Added functions for city geocoding and current-weather requests using Open-Meteo.
+- Kept cached temperatures in Celsius to match the task's saved-location shape.
+- Prepared requests to accept an AbortSignal for effect cleanup.
+
+### What I learned with AI
+
+- Open-Meteo requires coordinates for the forecast, so city search and weather are separate requests.
+- A TypeScript type assertion describes the expected JSON shape but does not validate it at runtime.
+- An AI assistant suggested the API implementation.
