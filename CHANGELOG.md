@@ -122,3 +122,16 @@
 
 - Used NonNullable to require a weather object in the success action.
 - An AI assistant suggested the implementation and tests.
+
+## 14.12.2026 — Refresh saved locations
+
+### What I did
+
+- Added a forecast request using saved coordinates.
+- Added individual refresh buttons and loading and error states for saved locations.
+- Aborted the request when a location is removed or its refresh effect is cleaned up.
+- Added a mocked test for refreshing a saved location.
+
+### Working with AI
+
+- An AI assistant suggested the implementation and test.

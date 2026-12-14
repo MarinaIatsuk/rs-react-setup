@@ -79,3 +79,31 @@ export async function getWeatherForCity(city: string, signal: AbortSignal): Prom
     fetchedAt: Date.now(),
   };
 }
+export async function getWeatherAtCoordinates(
+  latitude: number,
+  longitude: number,
+  signal: AbortSignal,
+): Promise<Pick<WeatherResult, 'tempC' | 'code' | 'fetchedAt'>> {
+  const params = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: 'temperature_2m,weather_code',
+    temperature_unit: 'celsius',
+  });
+
+  const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, {
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error('Could not refresh the weather. Please try again.');
+  }
+
+  const data = (await response.json()) as ForecastResponse;
+
+  return {
+    tempC: data.current.temperature_2m,
+    code: data.current.weather_code,
+    fetchedAt: Date.now(),
+  };
+}

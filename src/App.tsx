@@ -39,10 +39,6 @@ export function App() {
     });
   }
 
-  function handleRemove(id: string) {
-    dispatch({ type: 'remove', id });
-  }
-
   return (
     <main>
       <h1>Weather Dashboard</h1>
@@ -51,7 +47,7 @@ export function App() {
 
       <CurrentWeather search={search} onSave={handleSave} />
 
-      <SavedLocations locations={locations} onRemove={handleRemove} />
+      <SavedLocations locations={locations} dispatch={dispatch} />
     </main>
   );
 }

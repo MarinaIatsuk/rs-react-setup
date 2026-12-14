@@ -2,10 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { App } from './App';
-import { getWeatherForCity } from './weatherApi';
+import { getWeatherAtCoordinates, getWeatherForCity } from './weatherApi';
 
 vi.mock('./weatherApi', () => ({
   getWeatherForCity: vi.fn(),
+  getWeatherAtCoordinates: vi.fn(),
 }));
 
 const londonWeather = {
@@ -19,6 +20,7 @@ const londonWeather = {
 
 afterEach(() => {
   vi.resetAllMocks();
+  window.localStorage.clear();
 });
 
 it('shows the weather for a searched city in Celsius', async () => {
@@ -88,4 +90,24 @@ it('saves a search result and removes it from the list', async () => {
   await user.click(screen.getByRole('button', { name: 'Remove' }));
 
   expect(screen.queryByText('London — metric')).not.toBeInTheDocument();
+});
+it('refreshes a saved location using its coordinates', async () => {
+  vi.mocked(getWeatherForCity).mockResolvedValue(londonWeather);
+  vi.mocked(getWeatherAtCoordinates).mockResolvedValue({
+    tempC: 15,
+    code: 1,
+    fetchedAt: 1_800_000_000_000,
+  });
+
+  const user = userEvent.setup();
+
+  render(<App />);
+
+  await user.type(screen.getByLabelText('City'), 'London');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+  await user.click(await screen.findByRole('button', { name: 'Save location' }));
+  await user.click(screen.getByRole('button', { name: 'Refresh' }));
+
+  expect(await screen.findByText('Temperature: 15.0 °C')).toBeInTheDocument();
+  expect(getWeatherAtCoordinates).toHaveBeenCalledWith(51.5, -0.12, expect.any(AbortSignal));
 });

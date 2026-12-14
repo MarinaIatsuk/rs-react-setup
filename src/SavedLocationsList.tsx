@@ -1,11 +1,13 @@
-import type { SavedLocation } from './savedLocations';
+import type { Dispatch } from 'react';
+import { SavedLocationItem } from './SavedLocationItem';
+import type { SavedLocation, SavedLocationsAction } from './savedLocations';
 
 type SavedLocationsProps = {
   locations: SavedLocation[];
-  onRemove: (id: string) => void;
+  dispatch: Dispatch<SavedLocationsAction>;
 };
 
-export function SavedLocations({ locations, onRemove }: SavedLocationsProps) {
+export function SavedLocations({ locations, dispatch }: SavedLocationsProps) {
   return (
     <section>
       <h2>Saved locations</h2>
@@ -15,14 +17,7 @@ export function SavedLocations({ locations, onRemove }: SavedLocationsProps) {
       ) : (
         <ul>
           {locations.map((location) => (
-            <li key={location.id}>
-              <span>
-                {location.name} — {location.units}
-              </span>{' '}
-              <button type="button" onClick={() => onRemove(location.id)}>
-                Remove
-              </button>
-            </li>
+            <SavedLocationItem key={location.id} location={location} dispatch={dispatch} />
           ))}
         </ul>
       )}
