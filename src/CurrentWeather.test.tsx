@@ -1,0 +1,74 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
+import { App } from './App';
+import { getWeatherForCity } from './weatherApi';
+
+vi.mock('./weatherApi', () => ({
+  getWeatherForCity: vi.fn(),
+}));
+
+const londonWeather = {
+  name: 'London',
+  latitude: 51.5,
+  longitude: -0.12,
+  tempC: 10,
+  code: 3,
+  fetchedAt: 1_700_000_000_000,
+};
+
+afterEach(() => {
+  vi.resetAllMocks();
+});
+
+it('shows the weather for a searched city in Celsius', async () => {
+  vi.mocked(getWeatherForCity).mockResolvedValue(londonWeather);
+  const user = userEvent.setup();
+
+  render(<App />);
+
+  await user.type(screen.getByLabelText('City'), 'London');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(await screen.findByRole('heading', { name: 'London' })).toBeInTheDocument();
+  expect(screen.getByText(/10\.0 °C/u)).toBeInTheDocument();
+  expect(getWeatherForCity).toHaveBeenCalledWith('London', expect.any(AbortSignal));
+});
+
+it('shows the temperature in Fahrenheit when selected', async () => {
+  vi.mocked(getWeatherForCity).mockResolvedValue(londonWeather);
+  const user = userEvent.setup();
+
+  render(<App />);
+
+  await user.type(screen.getByLabelText('City'), 'London');
+  await user.selectOptions(screen.getByLabelText('Units'), 'imperial');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(await screen.findByText(/50\.0 °F/u)).toBeInTheDocument();
+});
+
+it('shows a message when the city is not found', async () => {
+  vi.mocked(getWeatherForCity).mockRejectedValue(
+    new Error('City not found. Check the spelling and try again.'),
+  );
+  const user = userEvent.setup();
+
+  render(<App />);
+
+  await user.type(screen.getByLabelText('City'), 'Unknowncity');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('City not found');
+});
+
+it('does not search for a city containing only spaces', async () => {
+  const user = userEvent.setup();
+
+  render(<App />);
+
+  await user.type(screen.getByLabelText('City'), '   ');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(getWeatherForCity).not.toHaveBeenCalled();
+});

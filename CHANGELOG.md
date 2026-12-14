@@ -61,3 +61,15 @@
 - A discriminated union connects each status to the data available in that state.
 - AbortController helps prevent an obsolete request from updating the interface.
 - An AI assistant suggested the implementation.
+
+## 14.12.2026 — Search behavior tests
+
+### What I did
+
+- Added tests for successful search, temperature units, city-not-found errors and empty input.
+- Mocked the weather API to keep tests independent from the network.
+
+### Test strategy
+
+- Checked what users can see and do instead of testing React state directly.
+- An AI assistant suggested the test implementation.
