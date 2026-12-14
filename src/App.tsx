@@ -7,6 +7,7 @@ import { SearchBar } from './SearchBar';
 import { savedLocationsReducer } from './savedLocations';
 import type { SearchRequest, Units } from './SearchBar';
 import type { WeatherResult } from './weatherApi';
+import { ErrorTrigger } from './ErrorTrigger';
 
 export function App() {
   const [search, setSearch] = useState<SearchRequest | null>(null);
@@ -42,6 +43,7 @@ export function App() {
   return (
     <main>
       <h1>Weather Dashboard</h1>
+      <ErrorTrigger />
 
       <SearchBar onSearch={setSearch} />
 

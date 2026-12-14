@@ -135,3 +135,17 @@
 ### Working with AI
 
 - An AI assistant suggested the implementation and test.
+
+## 14.12.2026 — Error Boundary
+
+### What I did
+
+- Added an Error Boundary with a fallback interface and error logging.
+- Added a test button that triggers a render error.
+- Added a test for the fallback and error logging.
+
+### What I learned with AI
+
+- Error Boundaries catch render errors in their child component tree.
+- Errors in event handlers are not caught directly by Error Boundaries.
+- An AI assistant suggested the implementation and test.
