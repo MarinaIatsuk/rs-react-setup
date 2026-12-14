@@ -1,10 +1,37 @@
-import { useState } from 'react';
+import { useReducer, useState } from 'react';
 import { CurrentWeather } from './CurrentWeather';
+import { SavedLocations } from './SavedLocationsList';
 import { SearchBar } from './SearchBar';
-import type { SearchRequest } from './SearchBar';
+import { savedLocationsReducer } from './SavedLocations';
+import type { SearchRequest, Units } from './SearchBar';
+import type { WeatherResult } from './weatherApi';
 
 export function App() {
   const [search, setSearch] = useState<SearchRequest | null>(null);
+  const [locations, dispatch] = useReducer(savedLocationsReducer, []);
+
+  function handleSave(weather: WeatherResult, units: Units) {
+    dispatch({
+      type: 'add',
+      location: {
+        id: `${weather.latitude}:${weather.longitude}:${units}`,
+        name: weather.name,
+        latitude: weather.latitude,
+        longitude: weather.longitude,
+        units,
+        weather: {
+          tempC: weather.tempC,
+          code: weather.code,
+          fetchedAt: weather.fetchedAt,
+        },
+        status: 'success',
+      },
+    });
+  }
+
+  function handleRemove(id: string) {
+    dispatch({ type: 'remove', id });
+  }
 
   return (
     <main>
@@ -12,12 +39,9 @@ export function App() {
 
       <SearchBar onSearch={setSearch} />
 
-      <CurrentWeather search={search} />
+      <CurrentWeather search={search} onSave={handleSave} />
 
-      <section>
-        <h2>Saved locations</h2>
-        <p>No saved locations yet.</p>
-      </section>
+      <SavedLocations locations={locations} onRemove={handleRemove} />
     </main>
   );
 }

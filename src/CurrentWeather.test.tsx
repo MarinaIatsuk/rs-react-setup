@@ -72,3 +72,20 @@ it('does not search for a city containing only spaces', async () => {
 
   expect(getWeatherForCity).not.toHaveBeenCalled();
 });
+
+it('saves a search result and removes it from the list', async () => {
+  vi.mocked(getWeatherForCity).mockResolvedValue(londonWeather);
+  const user = userEvent.setup();
+
+  render(<App />);
+
+  await user.type(screen.getByLabelText('City'), 'London');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+  await user.click(await screen.findByRole('button', { name: 'Save location' }));
+
+  expect(screen.getByText('London — metric')).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Remove' }));
+
+  expect(screen.queryByText('London — metric')).not.toBeInTheDocument();
+});
