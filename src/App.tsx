@@ -6,15 +6,73 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
+import { Link, NavLink, Outlet, Route, Routes, Navigate, useSearchParams } from 'react-router';
+
+function Layout() {
+  return (
+    <>
+      <header>
+        <nav aria-label="Main navigation">
+          <NavLink to="/" end>
+            Catalog
+          </NavLink>{' '}
+          <NavLink to="/about">About</NavLink>
+        </nav>
+      </header>
+      <main>
+        <Outlet />
+      </main>
+    </>
+  );
+}
+
+function CatalogPage() {
+  const [searchParams] = useSearchParams();
+  const rawPage = searchParams.get('page');
+  const page = Number(rawPage);
+
+  if (rawPage === null || !/^[1-9]\d*$/u.test(rawPage) || !Number.isSafeInteger(page)) {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('page', '1');
+
+    return <Navigate to={{ search: `?${nextParams.toString()}` }} replace />;
+  }
+
+  return (
+    <>
+      <h1>Character Catalog</h1>
+      <p>Page {page}</p>
+    </>
+  );
+}
+
+function AboutPage() {
+  return (
+    <>
+      <h1>About</h1>
+      <p>Author: Marina Iatsuk</p>
+      <a href="https://rs.school/courses/reactjs">RS School React course</a>
+    </>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <>
+      <h1>404 — Page not found</h1>
+      <Link to="/">Back to catalog</Link>
+    </>
+  );
+}
+
 export function App() {
   return (
-    <main>
-      <h1>Character Catalog — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<CatalogPage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
