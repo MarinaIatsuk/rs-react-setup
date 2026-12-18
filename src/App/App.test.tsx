@@ -138,3 +138,40 @@ it('returns to page 1 and keeps the search when the requested page does not exis
     expect.objectContaining({ signal: expect.any(AbortSignal) }),
   );
 });
+
+it('shows a 404 page and links back to the catalog', async () => {
+  const user = userEvent.setup();
+
+  render(
+    <MemoryRouter initialEntries={['/no-such-page']}>
+      <App />
+    </MemoryRouter>,
+  );
+
+  expect(screen.getByRole('heading', { name: /404/u })).toBeInTheDocument();
+
+  await user.click(screen.getByRole('link', { name: 'Back to catalog' }));
+
+  expect(await screen.findByRole('heading', { name: 'Character Catalog' })).toBeInTheDocument();
+  expect(await screen.findByRole('list', { name: 'Characters' })).toBeInTheDocument();
+});
+
+it('loads the next catalog page without losing the search', async () => {
+  const user = userEvent.setup();
+
+  render(
+    <MemoryRouter initialEntries={['/?page=1&search=rick']}>
+      <App />
+    </MemoryRouter>,
+  );
+
+  expect(await screen.findByRole('button', { name: 'Previous' })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+
+  expect(await screen.findByText('Page 2')).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Previous' })).toBeEnabled();
+  expect(fetch).toHaveBeenLastCalledWith(
+    'https://rickandmortyapi.com/api/character?page=2&name=rick',
+    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+  );
+});
