@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, Navigate } from 'react-router';
 
 type Character = {
   id: number;
@@ -15,6 +15,7 @@ type ListState =
   | { status: 'loading' }
   | { status: 'success'; characters: Character[]; totalPages: number }
   | { status: 'empty' }
+  | { status: 'out-of-range' }
   | { status: 'error' };
 
 type CharacterListProps = {
@@ -27,7 +28,7 @@ async function fetchCharacters(
   page: number,
   search: string,
   signal: AbortSignal,
-): Promise<CharacterPage | null> {
+): Promise<CharacterPage | 'empty' | 'out-of-range'> {
   const params = new URLSearchParams({ page: String(page) });
 
   if (search) {
@@ -36,8 +37,14 @@ async function fetchCharacters(
 
   const response = await fetch(`https://rickandmortyapi.com/api/character?${params}`, { signal });
 
-  if (response.status === 404 && search && page === 1) {
-    return null;
+  if (response.status === 404) {
+    if (page > 1) {
+      return 'out-of-range';
+    }
+
+    if (search) {
+      return 'empty';
+    }
   }
 
   if (!response.ok) {
@@ -62,8 +69,8 @@ function useCharacters(page: number, search: string): ListState {
           return;
         }
 
-        if (data === null) {
-          setState({ status: 'empty' });
+        if (typeof data === 'string') {
+          setState({ status: data });
           return;
         }
 
@@ -89,7 +96,14 @@ function useCharacters(page: number, search: string): ListState {
 
 export function CharacterList({ page, search = '', onPageChange }: CharacterListProps) {
   const state = useCharacters(page, search);
-  const { search: currentQuery } = useLocation();
+  const { pathname, search: currentQuery } = useLocation();
+
+  if (state.status === 'out-of-range') {
+    const nextParams = new URLSearchParams(currentQuery);
+    nextParams.set('page', '1');
+
+    return <Navigate to={{ pathname, search: `?${nextParams.toString()}` }} replace />;
+  }
 
   if (state.status === 'loading') {
     return <output>Loading characters…</output>;

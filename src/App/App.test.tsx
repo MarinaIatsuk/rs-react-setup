@@ -103,3 +103,38 @@ it('opens and closes character details without losing the catalog query', async 
   expect(screen.getByText('Page 2')).toBeInTheDocument();
   expect(screen.getByRole('searchbox', { name: 'Search characters' })).toHaveValue('jerry');
 });
+
+it('returns to page 1 and keeps the search when the requested page does not exist', async () => {
+  const fetchMock = vi.fn().mockImplementation((url: string) => {
+    const page = new URL(url).searchParams.get('page');
+
+    if (page === '999') {
+      return Promise.resolve(new Response(null, { status: 404 }));
+    }
+
+    return Promise.resolve(
+      new Response(
+        JSON.stringify({
+          info: { pages: 3 },
+          results: [{ id: 1, name: 'Rick Sanchez' }],
+        }),
+      ),
+    );
+  });
+
+  vi.stubGlobal('fetch', fetchMock);
+
+  render(
+    <MemoryRouter initialEntries={['/?page=999&search=rick']}>
+      <App />
+    </MemoryRouter>,
+  );
+
+  const characterLink = await screen.findByRole('link', { name: 'Rick Sanchez' });
+  expect(characterLink).toHaveAttribute('href', '/character/1?page=1&search=rick');
+  expect(screen.getByText('Page 1')).toBeInTheDocument();
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    'https://rickandmortyapi.com/api/character?page=1&name=rick',
+    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+  );
+});
