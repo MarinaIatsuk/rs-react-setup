@@ -11,6 +11,7 @@ import {
 } from 'react-router';
 import { CharacterDetails } from '../CharacterDetails/CharacterDetails';
 import { CharacterList } from '../CharacterList/CharacterList';
+import './App.css';
 
 type SearchFormProps = {
   search: string;
@@ -25,7 +26,7 @@ function SearchForm({ search, onSearch }: SearchFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="catalog-search" onSubmit={handleSubmit}>
       <label htmlFor="character-search">Search characters</label>
       <input key={search} id="character-search" name="search" type="search" defaultValue={search} />
       <button type="submit">Search</button>
@@ -36,25 +37,27 @@ function SearchForm({ search, onSearch }: SearchFormProps) {
 function Layout() {
   return (
     <>
-      <header>
+      <header className="site-header">
         <nav aria-label="Main navigation">
           <NavLink to="/" end>
             Catalog
-          </NavLink>{' '}
+          </NavLink>
           <NavLink to="/about">About</NavLink>
         </nav>
       </header>
-      <main>
+      <main className="site-main">
         <Outlet />
       </main>
     </>
   );
 }
+
 function withPage(searchParams: URLSearchParams, page: number): URLSearchParams {
   const nextParams = new URLSearchParams(searchParams);
   nextParams.set('page', String(page));
   return nextParams;
 }
+
 function CatalogPage() {
   const { pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -89,8 +92,8 @@ function CatalogPage() {
       <h1>Character Catalog</h1>
       <SearchForm search={search} onSearch={applySearch} />
       <p>Page {page}</p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', alignItems: 'flex-start' }}>
-        <div>
+      <div className="catalog-grid">
+        <div className="catalog-results">
           <CharacterList
             key={JSON.stringify([page, search])}
             page={page}
