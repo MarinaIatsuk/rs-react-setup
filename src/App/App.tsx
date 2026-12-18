@@ -83,8 +83,8 @@ function CatalogPage() {
   }
 
   if (rawPage === null || !/^[1-9]\d*$/u.test(rawPage) || !Number.isSafeInteger(page)) {
-    const search = `?${withPage(searchParams, 1).toString()}`;
-    return <Navigate to={{ pathname, search }} replace />;
+    const correctedQuery = `?${withPage(searchParams, 1).toString()}`;
+    return <Navigate to={{ pathname, search: correctedQuery }} replace />;
   }
 
   return (
