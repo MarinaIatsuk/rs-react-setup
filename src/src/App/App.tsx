@@ -7,6 +7,7 @@
  * you go, and record each decision in CHANGELOG.md.
  */
 import { Link, NavLink, Outlet, Route, Routes, Navigate, useSearchParams } from 'react-router';
+import { CharacterList } from '../../CharacterList/CharacterList';
 
 function Layout() {
   return (
@@ -27,7 +28,7 @@ function Layout() {
 }
 
 function CatalogPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const rawPage = searchParams.get('page');
   const page = Number(rawPage);
 
@@ -42,6 +43,15 @@ function CatalogPage() {
     <>
       <h1>Character Catalog</h1>
       <p>Page {page}</p>
+      <CharacterList
+        key={page}
+        page={page}
+        onPageChange={(nextPage) => {
+          const nextParams = new URLSearchParams(searchParams);
+          nextParams.set('page', String(nextPage));
+          setSearchParams(nextParams);
+        }}
+      />
     </>
   );
 }
