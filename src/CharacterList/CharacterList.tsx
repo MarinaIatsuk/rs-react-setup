@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 
 type Character = {
   id: number;
@@ -88,6 +89,7 @@ function useCharacters(page: number, search: string): ListState {
 
 export function CharacterList({ page, search = '', onPageChange }: CharacterListProps) {
   const state = useCharacters(page, search);
+  const { search: currentQuery } = useLocation();
 
   if (state.status === 'loading') {
     return <output>Loading characters…</output>;
@@ -105,7 +107,11 @@ export function CharacterList({ page, search = '', onPageChange }: CharacterList
     <>
       <ul aria-label="Characters">
         {state.characters.map((character) => (
-          <li key={character.id}>{character.name}</li>
+          <li key={character.id}>
+            <Link to={{ pathname: `/character/${character.id}`, search: currentQuery }}>
+              {character.name}
+            </Link>
+          </li>
         ))}
       </ul>
 

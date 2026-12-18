@@ -1,13 +1,15 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Character Catalog here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
 import type { FormEvent } from 'react';
-import { Link, Navigate, NavLink, Outlet, Route, Routes, useSearchParams } from 'react-router';
+import {
+  Link,
+  Navigate,
+  NavLink,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useSearchParams,
+} from 'react-router';
+import { CharacterDetails } from '../CharacterDetails/CharacterDetails';
 import { CharacterList } from '../CharacterList/CharacterList';
 
 type SearchFormProps = {
@@ -48,8 +50,13 @@ function Layout() {
     </>
   );
 }
-
+function withPage(searchParams: URLSearchParams, page: number): URLSearchParams {
+  const nextParams = new URLSearchParams(searchParams);
+  nextParams.set('page', String(page));
+  return nextParams;
+}
 function CatalogPage() {
+  const { pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const rawPage = searchParams.get('page');
   const page = Number(rawPage);
@@ -68,11 +75,13 @@ function CatalogPage() {
     setSearchParams(nextParams);
   }
 
-  if (rawPage === null || !/^[1-9]\d*$/u.test(rawPage) || !Number.isSafeInteger(page)) {
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set('page', '1');
+  function changePage(nextPage: number) {
+    setSearchParams(withPage(searchParams, nextPage));
+  }
 
-    return <Navigate to={{ search: `?${nextParams.toString()}` }} replace />;
+  if (rawPage === null || !/^[1-9]\d*$/u.test(rawPage) || !Number.isSafeInteger(page)) {
+    const search = `?${withPage(searchParams, 1).toString()}`;
+    return <Navigate to={{ pathname, search }} replace />;
   }
 
   return (
@@ -80,16 +89,17 @@ function CatalogPage() {
       <h1>Character Catalog</h1>
       <SearchForm search={search} onSearch={applySearch} />
       <p>Page {page}</p>
-      <CharacterList
-        key={JSON.stringify([page, search])}
-        page={page}
-        search={search}
-        onPageChange={(nextPage) => {
-          const nextParams = new URLSearchParams(searchParams);
-          nextParams.set('page', String(nextPage));
-          setSearchParams(nextParams);
-        }}
-      />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', alignItems: 'flex-start' }}>
+        <div>
+          <CharacterList
+            key={JSON.stringify([page, search])}
+            page={page}
+            search={search}
+            onPageChange={changePage}
+          />
+        </div>
+        <Outlet />
+      </div>
     </>
   );
 }
@@ -117,7 +127,9 @@ export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<CatalogPage />} />
+        <Route path="/" element={<CatalogPage />}>
+          <Route path="character/:id" element={<CharacterDetails />} />
+        </Route>
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
