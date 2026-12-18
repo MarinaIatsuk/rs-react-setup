@@ -13,14 +13,41 @@ type CharacterPage = {
 type ListState =
   | { status: 'loading' }
   | { status: 'success'; characters: Character[]; totalPages: number }
+  | { status: 'empty' }
   | { status: 'error' };
 
 type CharacterListProps = {
   page: number;
+  search?: string;
   onPageChange: (nextPage: number) => void;
 };
 
-function useCharacters(page: number): ListState {
+async function fetchCharacters(
+  page: number,
+  search: string,
+  signal: AbortSignal,
+): Promise<CharacterPage | null> {
+  const params = new URLSearchParams({ page: String(page) });
+
+  if (search) {
+    params.set('name', search);
+  }
+
+  const response = await fetch(`https://rickandmortyapi.com/api/character?${params}`, { signal });
+
+  if (response.status === 404 && search && page === 1) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  const data: CharacterPage = await response.json();
+  return data;
+}
+
+function useCharacters(page: number, search: string): ListState {
   const [state, setState] = useState<ListState>({ status: 'loading' });
 
   useEffect(() => {
@@ -28,23 +55,22 @@ function useCharacters(page: number): ListState {
 
     async function loadCharacters() {
       try {
-        const response = await fetch(`https://rickandmortyapi.com/api/character?page=${page}`, {
-          signal: controller.signal,
+        const data = await fetchCharacters(page, search, controller.signal);
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        if (data === null) {
+          setState({ status: 'empty' });
+          return;
+        }
+
+        setState({
+          status: 'success',
+          characters: data.results,
+          totalPages: data.info.pages,
         });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data: CharacterPage = await response.json();
-
-        if (!controller.signal.aborted) {
-          setState({
-            status: 'success',
-            characters: data.results,
-            totalPages: data.info.pages,
-          });
-        }
       } catch {
         if (!controller.signal.aborted) {
           setState({ status: 'error' });
@@ -55,13 +81,13 @@ function useCharacters(page: number): ListState {
     void loadCharacters();
 
     return () => controller.abort();
-  }, [page]);
+  }, [page, search]);
 
   return state;
 }
 
-export function CharacterList({ page, onPageChange }: CharacterListProps) {
-  const state = useCharacters(page);
+export function CharacterList({ page, search = '', onPageChange }: CharacterListProps) {
+  const state = useCharacters(page, search);
 
   if (state.status === 'loading') {
     return <output>Loading characters…</output>;
@@ -69,6 +95,10 @@ export function CharacterList({ page, onPageChange }: CharacterListProps) {
 
   if (state.status === 'error') {
     return <p role="alert">Could not load characters. Please try again.</p>;
+  }
+
+  if (state.status === 'empty') {
+    return <p>No characters found.</p>;
   }
 
   return (
