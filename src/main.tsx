@@ -30,7 +30,7 @@ createRoot(rootElement).render(
   <StrictMode>
     <Provider store={store}>
       <ThemeProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/+$/, '') || undefined}>
           <App />
         </BrowserRouter>
       </ThemeProvider>
