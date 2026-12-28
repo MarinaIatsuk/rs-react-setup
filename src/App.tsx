@@ -1,20 +1,55 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import { useEffect, useReducer, useState } from 'react';
+import { useLocalStorage } from './useLocalStorage';
+import type { SavedLocation } from './savedLocations';
+import { CurrentWeather } from './CurrentWeather';
+import { SavedLocations } from './SavedLocationsList';
+import { SearchBar } from './SearchBar';
+import { savedLocationsReducer } from './savedLocations';
+import type { SearchRequest, Units } from './SearchBar';
+import type { WeatherResult } from './weatherApi';
+import { ErrorTrigger } from './ErrorTrigger';
+
 export function App() {
+  const [search, setSearch] = useState<SearchRequest | null>(null);
+  const [initialLocations, saveLocations] = useLocalStorage<SavedLocation[]>(
+    'weather-saved-locations',
+    [],
+  );
+  const [locations, dispatch] = useReducer(savedLocationsReducer, initialLocations);
+
+  useEffect(() => {
+    saveLocations(locations);
+  }, [locations, saveLocations]);
+
+  function handleSave(weather: WeatherResult, units: Units) {
+    dispatch({
+      type: 'add',
+      location: {
+        id: `${weather.latitude}:${weather.longitude}:${units}`,
+        name: weather.name,
+        latitude: weather.latitude,
+        longitude: weather.longitude,
+        units,
+        weather: {
+          tempC: weather.tempC,
+          code: weather.code,
+          fetchedAt: weather.fetchedAt,
+        },
+        status: 'success',
+      },
+    });
+  }
+
   return (
     <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      <h1>Weather Dashboard</h1>
+      <ErrorTrigger />
+
+      <SearchBar onSearch={setSearch} />
+
+      <CurrentWeather search={search} onSave={handleSave} />
+
+      <SavedLocations locations={locations} dispatch={dispatch} />
     </main>
   );
 }
