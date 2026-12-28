@@ -161,11 +161,14 @@ a {
   position: fixed;
   top: 0;
   right: 0;
+  margin: 0;
   height: 100vh;
   width: 340px;
   max-width: 90vw;
   background: var(--surface);
+  border: 0;
   border-left: 1px solid var(--border);
+  color: var(--text);
   box-shadow: -2px 0 12px rgba(0, 0, 0, 0.25);
   transform: translateX(100%);
   transition: transform 0.25s ease;
@@ -173,6 +176,11 @@ a {
   display: flex;
   flex-direction: column;
   padding: 1rem;
+}
+
+.cart-flyout:not([open]) {
+  /* Override the author `display: flex` above so a closed <dialog> stays hidden. */
+  display: none;
 }
 
 .cart-flyout--open {
